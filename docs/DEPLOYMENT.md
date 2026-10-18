@@ -6,6 +6,11 @@ Applying a Blueprint or creating a hosting project can start a deployment and
 incur charges. No cloud resources were created by the audit. Obtain explicit
 authorization before applying these steps to real infrastructure.
 
+For the beginner walkthrough, verified Git/CI snapshot, exact operator commands
+and the current release blockers, start with
+[CLOUD_DEPLOYMENT_GUIDE.md](CLOUD_DEPLOYMENT_GUIDE.md). Its Phase 1 status is
+preparation only; the historical local audit does not confirm a successful cloud release.
+
 ## Build and service settings
 
 | Component | Root | Install/build | Start/output | Health |
