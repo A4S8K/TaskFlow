@@ -61,6 +61,15 @@ class MemberUpdate(Input):
     role: Role
 
 
+class InviteCreate(Input):
+    email: EmailStr
+    role: Role = "MEMBER"
+
+
+class InviteAccept(Input):
+    token: str = Field(min_length=32, max_length=128)
+
+
 class TaskCreate(Input):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=20000)

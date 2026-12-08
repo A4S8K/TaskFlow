@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { read, write } from "../../api/resources";
-import type { Member, Page, Project } from "../../types";
+import type { Member, Page, Project, ProjectInvite } from "../../types";
+import { invitesApi } from "../../api/resources";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConfirmDialog } from "../ui/confirm-dialog";
@@ -19,6 +20,7 @@ export function Members({ project }: { project: Project }) {
   const cache = useQueryClient();
   const [remove, setRemove] = useState<Member>();
   const [page, setPage] = useState(1);
+  const [inviteLink, setInviteLink] = useState("");
   const schema = z.object({
     email: z.email(t("validation.emailInvalid")),
     role: z.enum(["MEMBER", "ADMIN"]),
@@ -63,6 +65,17 @@ export function Members({ project }: { project: Project }) {
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
+  const invites = useQuery({ queryKey: ["invites", project.id], queryFn: () => invitesApi.list(project.id), enabled: project.role !== "MEMBER" });
+  const inviteMutation = useMutation({
+    mutationFn: (body: { email: string; role: "MEMBER" | "ADMIN" }) => invitesApi.create(project.id, body),
+    onSuccess: async (invite) => {
+      setInviteLink(`${window.location.origin}/invite/${invite.token}`);
+      reset();
+      await cache.invalidateQueries({ queryKey: ["invites", project.id] });
+      toast.success(t("members.inviteCreated"));
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  });
   return (
     <section className="panel">
       <h2>{t("members.title")}</h2>
@@ -71,7 +84,7 @@ export function Members({ project }: { project: Project }) {
         <form
           className="member-form"
           onSubmit={handleSubmit((body) =>
-            mutation.mutate({ method: "post", body }),
+            inviteMutation.mutate(body),
           )}
         >
           <Input
@@ -91,11 +104,13 @@ export function Members({ project }: { project: Project }) {
             )}
           </select>
           <Button type="submit" loading={mutation.isPending}>
-            {t("members.add")}
+            {t("members.invite")}
           </Button>
           {errors.email && <p role="alert">{errors.email.message}</p>}
         </form>
       )}
+      {inviteLink && <div className="invite-link-card"><strong>{t("members.shareInvite")}</strong><code>{inviteLink}</code><Button variant="outline" onClick={() => void navigator.clipboard?.writeText(inviteLink)}>{t("common.copy")}</Button></div>}
+      {invites.data?.items?.length ? <div className="pending-invites"><h3>{t("members.pendingInvites")}</h3>{invites.data.items.map((invite: ProjectInvite) => <div className="invite-row" key={invite.id}><span>{invite.email}</span><small>{t(`role.${invite.role}`)}</small><Button variant="ghost" onClick={() => void invitesApi.revoke(project.id, invite.id).then(() => cache.invalidateQueries({ queryKey: ["invites", project.id] }))}>{t("common.revoke")}</Button></div>)}</div> : null}
       {result.isPending ? (
         <Loading />
       ) : result.isError ? (

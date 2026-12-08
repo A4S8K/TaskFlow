@@ -17,12 +17,13 @@ from app.core.middleware import (
     AuthRateLimiter,
     AuthRateLimitMiddleware,
     HealthAwareHTTPSRedirectMiddleware,
+    RenderFreeIngressMiddleware,
     SafeErrorBoundary,
     SecurityHeadersMiddleware,
 )
 from app.dependencies import DB
 from app.i18n.translator import LOCALES, response
-from app.routers import auth, dashboard, members, projects, tasks, users
+from app.routers import auth, dashboard, invites, members, projects, tasks, users
 
 
 class TaskFlow(FastAPI):
@@ -38,7 +39,10 @@ class TaskFlow(FastAPI):
             expose_headers=["Retry-After"],
             allow_credentials=False,
         )
-        return SecurityHeadersMiddleware(stack, production=self.state.settings.app_env == "production")
+        stack = SecurityHeadersMiddleware(stack, production=self.state.settings.app_env == "production")
+        if self.state.settings.ingress_mode == "render-free":
+            stack = RenderFreeIngressMiddleware(stack)
+        return stack
 
 
 async def http_error(request: Request, exc: StarletteHTTPException):
@@ -137,6 +141,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         users.router,
         projects.router,
         members.router,
+        invites.router,
+        invites.accept_router,
         tasks.router,
         dashboard.router,
     ):

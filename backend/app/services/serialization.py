@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Project, ProjectMember, Task, User
+from app.models import Project, ProjectInvite, ProjectMember, Task, User
 
 
 def user_data(user: User) -> dict:
@@ -70,6 +70,18 @@ def member_data(member: ProjectMember) -> dict:
         "joined_at": member.joined_at,
         "username": member.user.username,
         "email": member.user.email,
+    }
+
+
+def invite_data(invite: ProjectInvite) -> dict:
+    return {
+        "id": invite.id,
+        "project_id": invite.project_id,
+        "email": invite.email,
+        "role": invite.role,
+        "status": invite.status,
+        "expires_at": invite.expires_at,
+        "created_at": invite.created_at,
     }
 
 

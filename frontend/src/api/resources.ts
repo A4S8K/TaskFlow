@@ -9,6 +9,7 @@ import type {
   Task,
   TaskInput,
   User,
+  ProjectInvite,
 } from "../types";
 
 export const read = async <T>(
@@ -40,6 +41,13 @@ export const projectsApi = {
       body,
     ),
   remove: (id: number) => write<null>("delete", `/projects/${id}`),
+};
+export const invitesApi = {
+  list: (project: number) => read<{ items: ProjectInvite[] }>(`/projects/${project}/invites`),
+  create: (project: number, body: { email: string; role: "MEMBER" | "ADMIN" }) =>
+    write<ProjectInvite>("post", `/projects/${project}/invites`, body),
+  revoke: (project: number, invite: number) => write<null>("delete", `/projects/${project}/invites/${invite}`),
+  accept: (token: string) => write<{ project_id: number }>("post", "/invites/accept", { token }),
 };
 export const tasksApi = {
   list: (id: number | undefined, params?: Params, signal?: AbortSignal) =>
