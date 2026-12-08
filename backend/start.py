@@ -1,6 +1,7 @@
 """Validated web-process entry point. Schema changes are an explicit release step."""
 
 import os
+import subprocess
 import sys
 
 import uvicorn
@@ -25,12 +26,17 @@ def main() -> int:
     except (ValueError, TypeError):
         print("Invalid TaskFlow PORT; use an integer from 1 to 65535.", file=sys.stderr)
         return 1
+    if os.environ.get("RUN_MIGRATIONS_ON_STARTUP", "false").lower() == "true":
+        result = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=False)
+        if result.returncode:
+            print("TaskFlow database migration failed; refusing to start.", file=sys.stderr)
+            return result.returncode
     uvicorn.run(
         "app.main:app",
         host="0.0.0.0",
         port=port,
         workers=settings.web_concurrency,
-        proxy_headers=True,
+        proxy_headers=settings.ingress_mode == "explicit-proxy",
         forwarded_allow_ips=settings.trusted_proxy_ips,
         access_log=False,
         log_level="info",

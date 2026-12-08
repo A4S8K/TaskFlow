@@ -26,7 +26,8 @@ def list_projects(
 ):
     statement = select(Project).join(ProjectMember).where(ProjectMember.user_id == user.id)
     if search:
-        statement = statement.where(Project.name.ilike(f"%{search}%"))
+        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        statement = statement.where(Project.name.ilike(f"%{escaped}%", escape="\\"))
     column = getattr(Project, sort)
     statement = statement.order_by(column.asc() if direction == "asc" else column.desc(), Project.id)
     return paginate(db, statement, page, page_size, lambda p: project_data(db, p, user.id))

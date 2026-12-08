@@ -6,6 +6,7 @@ import { useAuth } from "./contexts/AuthContext";
 import { Shell } from "./components/layout/Shell";
 import { Landing } from "./pages/Landing";
 import { AuthPage } from "./pages/Auth";
+import { InvitePage } from "./pages/Invite";
 const Dashboard = lazy(() =>
   import("./pages/Dashboard").then((module) => ({ default: module.Dashboard })),
 );
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage register />} />
+        <Route path="/invite/:token" element={<InvitePage />} />
         <Route element={<Protected />}>
           <Route path="/app" element={<Shell />}>
             <Route index element={<Dashboard />} />

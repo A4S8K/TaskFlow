@@ -41,7 +41,8 @@ def task_query(
     if mine:
         statement = statement.where(Task.assigned_to_id == user.id)
     if search:
-        statement = statement.where(Task.title.ilike(f"%{search}%", escape="\\"))
+        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        statement = statement.where(Task.title.ilike(f"%{escaped}%", escape="\\"))
     if due_before:
         statement = statement.where(Task.due_date <= due_before)
     if due_after:

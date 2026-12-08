@@ -47,6 +47,16 @@ export interface Member {
   role: Role;
   joined_at: string;
 }
+export interface ProjectInvite {
+  id: number;
+  project_id: number;
+  email: string;
+  role: Role;
+  status: "PENDING" | "ACCEPTED" | "REVOKED";
+  expires_at: string;
+  created_at: string;
+  token?: string;
+}
 export interface Page<T> {
   items: T[];
   page: number;

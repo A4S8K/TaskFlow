@@ -133,7 +133,7 @@ docker compose -f docker-compose.prod.yml up -d backend frontend
 
 Open [localhost:8080](http://localhost:8080). This is a local production-build profile using development security settings for loopback HTTP/PostgreSQL. Nginx serves the optimized build and proxies API calls on the same origin. Database/API ports are private. For cloud production, follow the validated HTTPS/TLS configuration in the deployment runbook; do not expose this local profile publicly.
 
-Cloud preparation: [Audit](docs/PRODUCTION_AUDIT.md) · [Deployment](docs/DEPLOYMENT.md) · [Release checklist](docs/PRODUCTION_CHECKLIST.md) · [Migrations](docs/DATABASE_MIGRATIONS.md) · [Backup/recovery](docs/BACKUP_RECOVERY.md) · [Security](docs/SECURITY.md) · [Actual readiness report](PRODUCTION_READINESS_REPORT.md).
+Cloud preparation: [First cloud deployment guide](docs/CLOUD_DEPLOYMENT_GUIDE.md) · [Audit](docs/PRODUCTION_AUDIT.md) · [Deployment](docs/DEPLOYMENT.md) · [Release checklist](docs/PRODUCTION_CHECKLIST.md) · [Migrations](docs/DATABASE_MIGRATIONS.md) · [Backup/recovery](docs/BACKUP_RECOVERY.md) · [Security](docs/SECURITY.md) · [Actual readiness report](PRODUCTION_READINESS_REPORT.md).
 
 No cloud deployment was performed. Hosted connectivity, HTTPS/proxy behavior and live backups require separate verification; source preparation alone does not confirm production readiness. For a local production build, set an actual public HTTPS `VITE_API_URL` or use the documented explicit same-origin Docker profile before running `npm run build`.
 
